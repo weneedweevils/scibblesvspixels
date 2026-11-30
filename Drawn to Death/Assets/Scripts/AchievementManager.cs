@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Pause;
 using UnityEngine;
+using UnityEngine.Assertions.Must;
 using UnityEngine.Profiling;
 using UnityEngine.SceneManagement;
 
@@ -34,6 +35,14 @@ public class AchievementManager: Singleton<AchievementManager>, IDataPersistence
         stats.deaths = data.playerDeaths;
         stats.damageTaken = data.damageTaken;
         stats.knightBeat = data.knightBeat;
+        stats.enemyRevived = data.enemyRevived;
+        stats.totalUpgrades = 0;
+        for(int i = 0; i<data.upgradeLevels.Count(); i++)
+        {
+           if(data.upgradeLevels[i] == 4){
+            stats.MaxedOut();
+           }
+        }
     }
 
     // Stats that are reset after death
@@ -54,7 +63,7 @@ public class AchievementManager: Singleton<AchievementManager>, IDataPersistence
         data.playerDeaths = stats.deaths;
         data.damageTaken = stats.damageTaken;
         data.knightBeat = stats.knightBeat;
-
+        data.enemyRevived = stats.enemyRevived;
     }
 
 
@@ -93,7 +102,10 @@ public class RunStats{
     public int deaths;
     public int revived_enemyType;
     public bool damageTaken;
+    public bool enemyRevived;
     public bool knightBeat;
+    public int totalUpgrades;
+    public bool maxedOut;
 
 
      public int EnemiesKilled()
@@ -108,20 +120,25 @@ public class RunStats{
          var enemyType = enumtype.ToString().ToLower();
         enemiesRevived[enemyType] += 1;
         if(enemiesRevived.Values.All(value => value > 0)){
+            Debug.Log("UNLOCKED FULL HOUSE");
             SteamManager.instance.Unlock("FULLHOUSE");
         }
     }
 
     public void DecrementEnemiesRevived(Enum enumtype)
     {
+
+        Debug.Log("reduceing allies revived");
+
          var enemyType = enumtype.ToString().ToLower();
          if(enemiesRevived[enemyType]>0){
             enemiesRevived[enemyType] -= 1;
          }
-        foreach(KeyValuePair<string, int> entry in enemiesKilled)
+        foreach(KeyValuePair<string, int> entry in enemiesRevived)
         {
             if(entry.Key == enemyType && entry.Value > 0){
-                Debug.Log("Removed from list");
+                Debug.Log("Removed "+entry.Key + " current amount is "+ entry.Value);
+
             }
         }
     }
@@ -165,10 +182,15 @@ public class RunStats{
             {
                  SteamManager.instance.Unlock("FINISH_GAME_NO_DEATH");
             }
-            if (EnemiesKilled()<=1)
+            if (!enemyRevived)
             {
-                 SteamManager.instance.Unlock("JUST_PASSING_THROUGH");
+                 SteamManager.instance.Unlock("NECRO_NO_MANCY");
             }
+    }
+
+    public void MaxedOut()
+    {
+        SteamManager.instance.Unlock("MAXED"); 
     }
 
     public void KnightBeat(){
@@ -184,7 +206,17 @@ public class RunStats{
     {
         if(!damageTaken){
             damageTaken = true;
-            Debug.Log("Damage Taken");
+            Debug.Log("Damage Taken asfbjinbiasfubuiasf");
+            DataPersistenceManager.instance.SaveSpecialStats();
+        }
+    }
+
+    public void EnemyRevived()
+    {
+        if (!enemyRevived)
+        {
+            enemyRevived = true;
+            Debug.Log("EnemyRevived: Achievement cancelled");
             DataPersistenceManager.instance.SaveSpecialStats();
         }
     }
@@ -194,8 +226,13 @@ public class RunStats{
        alliesRevived = 0;
        timeSurvived = 0f;
        upgrades_earned = 0;
+       deaths = 0;
+       totalUpgrades = 0;
+       maxedOut = false;
        damageTaken = false;
-       enemiesKilled= new Dictionary<String, int>()
+       enemyRevived = false;
+       knightBeat = false;
+       enemiesKilled= new Dictionary<string, int>()
         {
         ["crab"] = 0,
         ["cubie"] = 0,
@@ -205,7 +242,7 @@ public class RunStats{
         ["snek"] = 0,
         };
 
-        enemiesRevived= new Dictionary<String, int>()
+        enemiesRevived= new Dictionary<string, int>()
         {
         ["crab"] = 0,
         ["cubie"] = 0,
