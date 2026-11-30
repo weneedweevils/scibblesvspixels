@@ -39,8 +39,9 @@ public class AchievementManager: Singleton<AchievementManager>, IDataPersistence
         stats.totalUpgrades = 0;
         for(int i = 0; i<data.upgradeLevels.Count(); i++)
         {
-           stats.totalUpgrades = stats.totalUpgrades + data.upgradeLevels[i];
-           stats.IsMaxedOut();
+           if(data.upgradeLevels[i] == 4){
+            stats.MaxedOut();
+           }
         }
     }
 
@@ -187,12 +188,9 @@ public class RunStats{
             }
     }
 
-    public void IsMaxedOut()
+    public void MaxedOut()
     {
-        if(totalUpgrades == 20)
-        {
-             SteamManager.instance.Unlock("MAXED");
-        }
+        SteamManager.instance.Unlock("MAXED"); 
     }
 
     public void KnightBeat(){
