@@ -328,6 +328,10 @@ public class Oodler : MonoBehaviour
     [ContextMenu("Die")]
     public void Die()
     {
+        if(AchievementManager.instance != null)
+        {
+            AchievementManager.instance.stats.GameBeat();
+        }
         OnDeath.Invoke();
     }
 

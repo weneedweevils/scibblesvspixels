@@ -44,7 +44,7 @@ public class Cubie : EnemyAI
     {
         //Continue with the base class implementation of FixedUpdate
         base.FixedUpdate();
-        if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+        if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
         {
             //Update the windup timer
             windupTimer.Update();

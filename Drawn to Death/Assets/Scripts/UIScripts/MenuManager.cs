@@ -65,31 +65,16 @@ public class MenuManager : MonoBehaviour, IDataPersistence
             GameData data = DataPersistenceManager.instance.GetGameData();
             data.skipCutscene = false;
             DataPersistenceManager.instance.UpdateGame();
+             // For loading game reset the speed run timer for that level
         }
         if (UpgradeManager.instance != null) UpgradeManager.CloseShop(); // Initiate close shop fadeout if present
-        StartCoroutine(LoadScene(nextScene, transition, transitionTime));
+        Debug.Log("Loading next level "+ SceneManager.GetActiveScene().name);
+        StartCoroutine(LoadScene(nextScene, transition, transitionTime, reload:false));
     }
 
-    public void ReloadScene()
-    {
-        if (newGame)
-        {
-            DataPersistenceManager.instance.NewGame();
-            nextScene = Scene.Level_1;
-        }
-        else if (saveGame && nextScene != Scene.End)
-        {
-            DataPersistenceManager.instance.SaveGame();
-            GameData data = DataPersistenceManager.instance.GetGameData();
-            data.skipCutscene = false;
-            DataPersistenceManager.instance.UpdateGame();
-        }
-        StartCoroutine(LoadScene(nextScene, transition, transitionTime, true));
+    
 
-
-    }
-
-    public static IEnumerator LoadScene(Scene scene, Animator transition = null, float transitionTime = 0f, bool reload = false)
+    public static IEnumerator LoadScene(Scene scene, Animator transition = null, float transitionTime = 0f, bool reload = false, bool saveSpecialStats = false)
     {
         PlayerInput playerInput = CustomInput.instance.playerInput;
         playerInput.DeactivateInput();
@@ -102,13 +87,22 @@ public class MenuManager : MonoBehaviour, IDataPersistence
         }
         Time.timeScale = 1;
 
+        
+
+        if (saveSpecialStats)
+        {
+            DataPersistenceManager.instance.SaveSpecialStats();
+        }
+        
         if (!reload)
         {
             SceneManager.LoadScene((int)scene);
+           
         }
         else
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            
         }
           
     }
@@ -160,4 +154,5 @@ public class MenuManager : MonoBehaviour, IDataPersistence
     {
         FMODUnity.RuntimeManager.PlayOneShot(backSFX);
     }
+
 }

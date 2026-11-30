@@ -244,7 +244,7 @@ public abstract class EnemyAI : MonoBehaviour
     // Update is called once per frame
     protected virtual void FixedUpdate()
     {
-        if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+        if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
         {
             //Check Blockers
             if (isolated && blockers.Length > 0)
@@ -317,7 +317,7 @@ public abstract class EnemyAI : MonoBehaviour
                     else
                         rb.velocity *= 0.9f;
 
-                    if (PathLength() < seekDistance && !playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying && team != Team.player)
+                    if (PathLength() < seekDistance && !playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive() && team != Team.player)
                     {
                         state = State.chase;
                     }
@@ -325,7 +325,7 @@ public abstract class EnemyAI : MonoBehaviour
                 }
             case State.chase:
                 {
-                    if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+                    if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
                     {
                         animator.SetBool("idle", false);
                         animator.SetBool("attacking", false);
@@ -348,7 +348,7 @@ public abstract class EnemyAI : MonoBehaviour
                 }
             case State.attack:
                 {
-                    if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+                    if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
                     {
                         //Activate Attack behaviour
                         Attack();
@@ -391,6 +391,7 @@ public abstract class EnemyAI : MonoBehaviour
                     //dead Behaviour
                     if (team == Team.player)
                     {
+                        AchievementManager.instance.stats.DecrementEnemiesRevived(type);
                         Destroy(gameObject);
                     }
                     else if(playerAttack!=null && playerAttack.reviveTimer.IsUseable() && playerAttack.InReviveRange(transform))
@@ -420,7 +421,7 @@ public abstract class EnemyAI : MonoBehaviour
                 }
             case State.follow:
                 {
-                    if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+                    if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
                     {
 
                         //follow Behaviour
@@ -528,8 +529,6 @@ public abstract class EnemyAI : MonoBehaviour
         if (team == Team.oddle) //First Death
         {
             team = Team.neutral;
-            
-
             //Spawn Soul Currency
             UpgradeManager.instance.CreateSoul(transform.position, killReward, 1);
         }
@@ -649,6 +648,13 @@ public abstract class EnemyAI : MonoBehaviour
         //Check death conditions
         if (health <= 0)
         {
+            if (fromPlayer)
+            {
+                if (AchievementManager.instance != null)
+                {
+                    AchievementManager.instance.stats.IncrementEnemieskilled(type);
+                }
+            }
             Kill(); // Ded
             return;
         }
