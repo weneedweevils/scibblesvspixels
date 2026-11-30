@@ -23,6 +23,8 @@ public class GameData
     public bool gameBeat;
     public bool damageTaken;
     public bool knightBeat;
+    public bool enemyRevived;
+    public bool maxedOut;
     
     public GameData(bool tutorial)
     {
@@ -41,6 +43,8 @@ public class GameData
         playerDeaths = 0;
         damageTaken = false;
         knightBeat = false;
+        enemyRevived = false;
+        maxedOut = false;
 
     }
 }
