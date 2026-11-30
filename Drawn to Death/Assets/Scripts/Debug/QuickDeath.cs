@@ -18,7 +18,7 @@ public class QuickDeath : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(!PlayerMovement.instance.timelinePlaying){
+        if(!PlayerMovement.instance.IsTimelineActive()){
             if(start >= time){
                 PlayerMovement.instance.Damage(1000000);
             }

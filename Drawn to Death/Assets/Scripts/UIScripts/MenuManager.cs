@@ -65,8 +65,10 @@ public class MenuManager : MonoBehaviour, IDataPersistence
             GameData data = DataPersistenceManager.instance.GetGameData();
             data.skipCutscene = false;
             DataPersistenceManager.instance.UpdateGame();
+             // For loading game reset the speed run timer for that level
         }
         if (UpgradeManager.instance != null) UpgradeManager.CloseShop(); // Initiate close shop fadeout if present
+        Debug.Log("Loading next level "+ SceneManager.GetActiveScene().name);
         StartCoroutine(LoadScene(nextScene, transition, transitionTime, reload:false));
     }
 
@@ -85,6 +87,8 @@ public class MenuManager : MonoBehaviour, IDataPersistence
         }
         Time.timeScale = 1;
 
+        
+
         if (saveSpecialStats)
         {
             DataPersistenceManager.instance.SaveSpecialStats();
@@ -93,6 +97,7 @@ public class MenuManager : MonoBehaviour, IDataPersistence
         if (!reload)
         {
             SceneManager.LoadScene((int)scene);
+           
         }
         else
         {

@@ -41,12 +41,12 @@ public class Soul : MonoBehaviour
         // Calculate the distance to the player
         float distanceToPlayer = Vector2.Distance(transform.position, player.transform.position);
 
-        if (distanceToPlayer < collectDistance && !animator.GetCurrentAnimatorStateInfo(0).IsName("Soul Spawn") && !player.inFreezeDialogue() && !player.timelinePlaying)
+        if (distanceToPlayer < collectDistance && !animator.GetCurrentAnimatorStateInfo(0).IsName("Soul Spawn") && !player.inFreezeDialogue() && !player.IsTimelineActive())
         {
             // Collect the soul and destroy the object
             CollectSoul();
         }
-        else if (distanceToPlayer < attractDistance && !animator.GetCurrentAnimatorStateInfo(0).IsName("Soul Spawn") && !player.inFreezeDialogue() && !player.timelinePlaying)
+        else if (distanceToPlayer < attractDistance && !animator.GetCurrentAnimatorStateInfo(0).IsName("Soul Spawn") && !player.inFreezeDialogue() && !player.IsTimelineActive())
         {
             // Move towards the player
             MoveTowardsPlayer(distanceToPlayer);

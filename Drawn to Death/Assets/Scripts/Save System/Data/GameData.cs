@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 [System.Serializable]
@@ -19,8 +20,9 @@ public class GameData
     public int gdHoppperDeaths;
     public int gdBarsDeaths;
     public int playerDeaths;
-
-
+    public bool gameBeat;
+    public bool damageTaken;
+    public bool knightBeat;
     
     public GameData(bool tutorial)
     {
@@ -37,6 +39,10 @@ public class GameData
         gdsnekDeaths = 0;
         gdBarsDeaths = 0;
         playerDeaths = 0;
+        damageTaken = false;
+        knightBeat = false;
 
     }
 }
+
+

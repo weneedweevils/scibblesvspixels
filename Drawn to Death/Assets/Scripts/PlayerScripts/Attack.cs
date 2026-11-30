@@ -153,7 +153,7 @@ public class Attack : MonoBehaviour
         {
             uiCounter.text = allies.Count.ToString();
         }
-        if (!player.GetComponent<PlayerMovement>().inFreezeDialogue() && !player.GetComponent<PlayerMovement>().timelinePlaying && Time.timeScale != 0f)
+        if (!player.GetComponent<PlayerMovement>().inFreezeDialogue() && !player.GetComponent<PlayerMovement>().IsTimelineActive() && Time.timeScale != 0f)
         {
             CheckAttack();
             CheckRevive();
@@ -245,6 +245,7 @@ public class Attack : MonoBehaviour
                         activatedReviveNotifier = false; // used for flashing icon on cooldown bar
                         if (enemy.Revive(0.8f, 0.8f, 1f, 0.75f))
                         {
+                            AchievementManager.instance.stats.incrementEnemiesRevived(enemy.type);
                             allies.Add(enemy);
                             reviveTimer.StartTimer();
                             playerMovement.animator.SetBool("reviving", true);
@@ -256,7 +257,6 @@ public class Attack : MonoBehaviour
                             renderer.GetPropertyBlock(propertyBlock);
                             propertyBlock.SetFloat("Vector1_5CF00FC", revivePixelation[enemy.type]);
                             renderer.SetPropertyBlock(propertyBlock);
-                            Debug.Log("Changed Material");
                         }
                     }
                 }
@@ -277,7 +277,7 @@ public class Attack : MonoBehaviour
 
     public void CheckLifesteal()
     {
-        if (!player.GetComponent<PlayerMovement>().inFreezeDialogue() && !player.GetComponent<PlayerMovement>().timelinePlaying && Time.timeScale != 0f)
+        if (!player.GetComponent<PlayerMovement>().inFreezeDialogue() && !player.GetComponent<PlayerMovement>().IsTimelineActive() && Time.timeScale != 0f)
         {
             //Lifesteal Timer
             lifestealTimer.Update();
@@ -330,7 +330,7 @@ public class Attack : MonoBehaviour
             // Bar moves down
             lifestealCooldownBar.SetBar((lifestealDuration * lifestealRatio) - (lifestealTimer.timer * lifestealRatio));
         }
-        if (lifestealTimer.IsActive() && lifestealImage.enabled && !player.GetComponent<PlayerMovement>().inFreezeDialogue() && !player.GetComponent<PlayerMovement>().timelinePlaying && Time.timeScale != 0f)
+        if (lifestealTimer.IsActive() && lifestealImage.enabled && !player.GetComponent<PlayerMovement>().inFreezeDialogue() && !player.GetComponent<PlayerMovement>().IsTimelineActive() && Time.timeScale != 0f)
         {
 
             if (playerInput.actions["LifeSteal"].triggered && lifestealStartTimer.IsUseable())

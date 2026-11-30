@@ -4,6 +4,7 @@ using UnityEngine;
 using System.Linq;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using UnityEngine.Analytics;
 
 public class DataPersistenceManager : MonoBehaviour
 {
@@ -74,7 +75,9 @@ public class DataPersistenceManager : MonoBehaviour
 
     [ContextMenu("New Game")]
     public void NewGame()
-    {
+    {   
+        
+        AchievementManager.instance.StartNewRun();
         Debug.Log("New game getting called");
         this.gameData = new GameData(PlayerPrefs.GetInt("SkipTutorial", 0) == 1);
         dataHandler.Save(gameData);
@@ -92,6 +95,7 @@ public class DataPersistenceManager : MonoBehaviour
             Debug.Log("No data was found. Initializing data to defaults.");
             NewGame();
         } 
+     
         else
         {
             //Disable opening cutscene
@@ -115,6 +119,7 @@ public class DataPersistenceManager : MonoBehaviour
             {
                 obj.LoadData(gameData);
             }
+           
         }
     }
 
@@ -142,7 +147,6 @@ public class DataPersistenceManager : MonoBehaviour
         AchievementManager.instance.SaveSpecialStats(ref gameData);
         dataHandler.Save(gameData);
     }
-
 
     public GameData GetGameData()
     {

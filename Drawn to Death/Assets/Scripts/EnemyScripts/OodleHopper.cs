@@ -48,7 +48,7 @@ public class OodleHopper : EnemyAI
     override protected void FixedUpdate()
     {
         //Continue with the base class implementation of FixedUpdate with slight modifications
-        if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+        if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
         {
             //Check Blockers
             if (isolated && blockers.Length > 0)
@@ -120,7 +120,7 @@ public class OodleHopper : EnemyAI
                 {
                     
                     //idle Behaviour
-                    if (PathLength() < seekDistance && !playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+                    if (PathLength() < seekDistance && !playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
                     {
                         state = State.chase;
                     }
@@ -128,7 +128,7 @@ public class OodleHopper : EnemyAI
                 }
             case State.chase:
                 {
-                    if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+                    if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
                     {
                         //chase Behaviour
                         if (PathLength() > seekDistance && team == Team.oddle)
@@ -148,7 +148,7 @@ public class OodleHopper : EnemyAI
                 }
             case State.attack:
                 {
-                    if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+                    if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
                     {
                         //Activate Attack behaviour
                         //Activates healing for whatever team the oodle hopper is on
@@ -230,7 +230,7 @@ public class OodleHopper : EnemyAI
                 }
             case State.follow: 
                 {
-                    if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+                    if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
                     {
                         //follow Behaviour
                         //follow player and heal when in range
@@ -247,7 +247,7 @@ public class OodleHopper : EnemyAI
                 }
             case State.flee: // Only runs when an enemy
                 {
-                    if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+                    if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
                     {
                         if (fleeTimer.IsUseable())
                         {
@@ -271,7 +271,7 @@ public class OodleHopper : EnemyAI
                 }
         }
 
-        if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+        if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
         {
             //Update timers
             hopCooldown.Update();

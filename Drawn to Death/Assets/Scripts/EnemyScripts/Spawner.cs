@@ -103,7 +103,7 @@ public class Spawner : MonoBehaviour
             }
         }
 
-        if (active && !playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying && !playerMovement.isDead())
+        if (active && !playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive() && !playerMovement.isDead())
         {
             //Update Timers
             limitTimer.Update();

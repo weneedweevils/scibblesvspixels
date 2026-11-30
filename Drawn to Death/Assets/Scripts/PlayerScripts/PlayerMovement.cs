@@ -202,6 +202,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
 
         incomingDamage.Set(0, 1, 0, 0, 0, maxHealth);
         healthBar.SetHealth(health, maxHealth);
+       
     }
 
     public void OnDeviceChanged(PlayerInput pi)
@@ -344,9 +345,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
             //StartCoroutine(FlashPlayerSprite(dashDuration));
             activatedDashNotifier = false;
             maxVelocity.baseIncrease += dashBoost;
-            Debug.Log("Velocity before dashing " + velocity);
             velocity += accelerationNormalized * dashBoost * 8f;
-            Debug.Log("Velocity after dashing " + velocity + accelerationCoefficient + dashBoost );
             animator.SetBool("dashing", true);
             pencil.enabled = false;
             dashTimer.StartTimer();
@@ -412,7 +411,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
             }
 
             // Disable movement if in dialogue/cutscene where we don't want movement
-            if (!inFreezeDialogue() && !timelinePlaying) //&& pauseUi.active == false)
+            if (!inFreezeDialogue() && !IsTimelineActive()) //&& pauseUi.active == false)
             {
                 hud.SetActive(true);
                 //Determine acceleration
@@ -496,7 +495,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
             Vector2 currentPos = rbody.position;
             Vector2 newPos = currentPos + velocity * Time.fixedDeltaTime;
 
-            if (!(weapon.reviveTimer.IsActive() || recallTimer.IsActive() || inFreezeDialogue() || timelinePlaying))
+            if (!(weapon.reviveTimer.IsActive() || recallTimer.IsActive() || inFreezeDialogue() || IsTimelineActive()))
             {
                 //Move to new position
                 rbody.MovePosition(newPos);
@@ -587,7 +586,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
             animator.SetFloat("speed", velocity.magnitude);
         }
 
-        if (!inFreezeDialogue() && !timelinePlaying && !weapon.reviveTimer.IsActive() && !recallTimer.IsActive())
+        if (!inFreezeDialogue() && !IsTimelineActive() && !weapon.reviveTimer.IsActive() && !recallTimer.IsActive())
         {
             if (dashTimer.IsActive() && velocity.x != 0f)
             {
@@ -640,7 +639,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
 
     public void OodlerIncomingDamage(float damageTaken, Vector2 knockbackDir = default(Vector2), float knockbackPower = 0f)
     {
-        if (dashTimer.IsActive() || inFreezeDialogue() || timelinePlaying)
+        if (dashTimer.IsActive() || inFreezeDialogue() || IsTimelineActive())
         {
             return;
         }
@@ -650,6 +649,9 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
 
         Debug.Log(health);
         health = health - damageTaken; 
+         if(AchievementManager.instance!=null){
+            AchievementManager.instance.stats.TakenDamage();
+        }
         
         invincibilityTimer.StartTimer();
         healthBar.SetHealth(health, maxHealth);
@@ -672,8 +674,9 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
         {
             if(AchievementManager.instance!=null){
                 Debug.Log("achievment manager not null");
-                AchievementManager.instance.IncrementDeaths();
+                AchievementManager.instance.stats.IncrementDeaths();
             }
+          
             death = true;
             animator.SetBool("isDead", true);
             armsObject.SetActive(false);
@@ -705,7 +708,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
     {
         if (!death)
         {
-            if (dashTimer.IsActive() || inFreezeDialogue() || timelinePlaying)
+            if (dashTimer.IsActive() || inFreezeDialogue() || IsTimelineActive())
             {
                 return;
             }
@@ -720,6 +723,9 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
             else
             {
                 health -= incomingDamage.Calculate(damageTaken);
+            }
+            if(AchievementManager.instance!=null){
+                AchievementManager.instance.stats.TakenDamage();
             }
             invincibilityTimer.StartTimer();
             StartCoroutine(FlashPlayerSprite(invincibilityDuration));
@@ -743,7 +749,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
             {
                  if(AchievementManager.instance!=null){
                     Debug.Log("achievment manager not null");
-                    AchievementManager.instance.IncrementDeaths();
+                    AchievementManager.instance.stats.IncrementDeaths();
                 }
                 death = true;
                 animator.SetBool("isDead", true);
@@ -832,7 +838,7 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
     {
         //Debug.Log(dashTimer.IsActive());
         return !(weapon.reviveTimer.IsActive() || dashTimer.IsActive() || recallTimer.IsActive()) &&
-               !(inFreezeDialogue() || timelinePlaying);
+               !(inFreezeDialogue() || IsTimelineActive());
     }
 
     public bool UsingAbility()
@@ -927,6 +933,19 @@ public class PlayerMovement : Singleton<PlayerMovement>, IDataPersistence
     public void SetTimelineActive(bool isActive)
     {
         timelinePlaying = isActive;
+        if (isActive)
+        {
+              DialogueManager.instance.Paused();
+        }
+        else
+        {
+            DialogueManager.instance.Unpaused();
+        }
+    }
+
+    public bool IsTimelineActive()
+    {
+        return timelinePlaying;
     }
 
     //Save Game Stuff

@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine.UI;
 using System;
 using EasyButtons;
+using JetBrains.Annotations;
 
 public class UpgradeManager : Singleton<UpgradeManager>, IDataPersistence
 {
@@ -93,6 +94,9 @@ public class UpgradeManager : Singleton<UpgradeManager>, IDataPersistence
             {
                 upgrades[i].level = data.upgradeLevels[i];
             }
+
+            Debug.Log("UPGRADE " + data.upgradeLevels.Count);
+            Debug.Log("UPGRADE "+ upgrades);
         }
 
         //Initialize the shop
@@ -127,9 +131,10 @@ public class UpgradeManager : Singleton<UpgradeManager>, IDataPersistence
     [Button]
     public static void OpenShop()
     {
+       
         if (instance.isOpen) return;
         //Freeze movement
-        PlayerMovement.instance.timelinePlaying = true;
+        PlayerMovement.instance.SetTimelineActive(true);
 
         // Stop existing coroutines
         instance.StopAllCoroutines();
@@ -181,7 +186,7 @@ public class UpgradeManager : Singleton<UpgradeManager>, IDataPersistence
                 (
                     instance.fadeDuration, 
                     new Color(0, 0, 0, 0), 
-                    () => PlayerMovement.instance.timelinePlaying = false
+                    () => PlayerMovement.instance.SetTimelineActive(false)
                 )));
                 instance.isOpen = false;
             }
