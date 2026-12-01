@@ -24,7 +24,7 @@ public class DataPersistenceManager : MonoBehaviour
     [SerializeField] private bool newGame;
     [SerializeField] private bool loadGame;
     [SerializeField] private bool saveGame;
-    public bool skipCutsceneOnLoad = true;
+    public bool skipCutsceneOnLoad = false;
     public bool skipTutorialOnLoad = false;
 
     private GameData gameData;
