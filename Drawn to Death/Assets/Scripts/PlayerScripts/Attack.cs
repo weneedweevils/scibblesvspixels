@@ -245,11 +245,10 @@ public class Attack : MonoBehaviour
                         activatedReviveNotifier = false; // used for flashing icon on cooldown bar
                         if (enemy.Revive(0.8f, 0.8f, 1f, 0.75f))
                         {
-                            if( AchievementManager.instance!=null){
-                                AchievementManager.instance.stats.incrementEnemiesRevived(enemy.type);
-                                AchievementManager.instance.stats.EnemyRevived();
-                            }
                             allies.Add(enemy);
+                             if( AchievementManager.instance!=null){
+                                AchievementManager.instance.stats.CheckRevivedEnemiesList(allies);
+                            }
                             reviveTimer.StartTimer();
                             playerMovement.animator.SetBool("reviving", true);
                             sprite.enabled = false;

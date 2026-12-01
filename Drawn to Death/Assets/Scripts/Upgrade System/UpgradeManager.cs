@@ -93,10 +93,21 @@ public class UpgradeManager : Singleton<UpgradeManager>, IDataPersistence
             for (int i = 0; i < data.upgradeLevels.Count; i++)
             {
                 upgrades[i].level = data.upgradeLevels[i];
+        
             }
 
             Debug.Log("UPGRADE " + data.upgradeLevels.Count);
             Debug.Log("UPGRADE "+ upgrades);
+        }
+
+        // Check maxed out
+          for (int i = 0; i < data.upgradeLevels.Count; i++)
+        {
+            if(upgrades[i].level >= 4)
+            {
+                Debug.Log("MAXED OUT STAT");
+                AchievementManager.instance.stats.MaxedOut();
+            }
         }
 
         //Initialize the shop
@@ -113,6 +124,8 @@ public class UpgradeManager : Singleton<UpgradeManager>, IDataPersistence
         {
             upgradeLevels.Add(map.level);
         }
+
+      
 
         data.upgradeLevels = upgradeLevels;
         data.currency = currency;
