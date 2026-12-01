@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography.X509Certificates;
 using Pause;
 using UnityEngine;
 using UnityEngine.Assertions.Must;
@@ -37,12 +38,6 @@ public class AchievementManager: Singleton<AchievementManager>, IDataPersistence
         stats.knightBeat = data.knightBeat;
         stats.enemyRevived = data.enemyRevived;
         stats.totalUpgrades = 0;
-        for(int i = 0; i<data.upgradeLevels.Count(); i++)
-        {
-           if(data.upgradeLevels[i] == 4){
-            stats.MaxedOut();
-           }
-        }
     }
 
     // Stats that are reset after death
@@ -114,38 +109,31 @@ public class RunStats{
         return enemiesKilledInt;
     }
 
-       // Used for checking one achievment
-    public void incrementEnemiesRevived(Enum enumtype)
+
+ 
+
+    public void CheckRevivedEnemiesList(List<EnemyAI> allies)
     {
-         var enemyType = enumtype.ToString().ToLower();
-        enemiesRevived[enemyType] += 1;
-        if(enemiesRevived.Values.All(value => value > 0)){
-            Debug.Log("UNLOCKED FULL HOUSE");
-            SteamManager.instance.Unlock("FULLHOUSE");
-        }
-    }
-
-    public void DecrementEnemiesRevived(Enum enumtype)
-    {
-
-        Debug.Log("reduceing allies revived");
-
-         var enemyType = enumtype.ToString().ToLower();
-         if(enemiesRevived[enemyType]>0){
-            enemiesRevived[enemyType] -= 1;
-         }
-        foreach(KeyValuePair<string, int> entry in enemiesRevived)
+        int unique = allies
+            .Select(EnemyAI => EnemyAI.type)
+            .Distinct()
+            .Count();
+        Debug.Log("Checking Achievemnt: FULLHOUSE unique allies = "+ unique);
+        if(unique >= 5)
         {
-            if(entry.Key == enemyType && entry.Value > 0){
-                Debug.Log("Removed "+entry.Key + " current amount is "+ entry.Value);
-
-            }
+              SteamManager.instance.Unlock("FULLHOUSE");
+        }
+        if (allies.Count() >= 50)
+        {
+            SteamManager.instance.Unlock("REVIVE_LIMIT");
         }
     }
 
     public void IncrementEnemieskilled(Enum enumtype)
     {   
         var enemyType = enumtype.ToString().ToLower();
+
+        
         enemiesKilled[enemyType] += 1;
         foreach(KeyValuePair<string, int> entry in enemiesKilled)
         {

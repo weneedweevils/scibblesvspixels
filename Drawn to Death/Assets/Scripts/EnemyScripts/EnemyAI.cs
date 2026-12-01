@@ -391,7 +391,6 @@ public abstract class EnemyAI : MonoBehaviour
                     //dead Behaviour
                     if (team == Team.player)
                     {
-                        AchievementManager.instance.stats.DecrementEnemiesRevived(type);
                         Destroy(gameObject);
                     }
                     else if(playerAttack!=null && playerAttack.reviveTimer.IsUseable() && playerAttack.InReviveRange(transform))
@@ -625,7 +624,7 @@ public abstract class EnemyAI : MonoBehaviour
             pixelCoroutine = StartCoroutine(Pixelate(64f));
         }
         else{
-            pixelCoroutine = StartCoroutine(Pixelate());
+            pixelCoroutine = StartCoroutine(Pixelate(48f));
         }
 
         

@@ -5,8 +5,6 @@ using UnityEngine;
 public class SteamManager: MonoBehaviour
 {
     public static SteamManager instance;
-
-    public enum Achievments{FINISH_GAME_NO_DEATH,GETSOUL};
     private uint appID = 3048510;
     private int totalno = 1;
     private bool connected = false;
@@ -30,9 +28,6 @@ public class SteamManager: MonoBehaviour
             Steamworks.SteamClient.Init(appID);
             connected = true;
             Debug.Log(Steamworks.SteamClient.Name);
-            //Steamworks.SteamUserStats.ResetAll(true);
-
-           
         }
         catch(System.Exception e)
         {
@@ -69,14 +64,4 @@ public class SteamManager: MonoBehaviour
             Debug.Log("Not connected");
         }
     }
-
-
-
-    // private void ResetAchievments()
-    // {
-    //     for(int i = 0; i<2; i++)
-    //     {
-    //         var ach = new Steamworks.Data.Achievement(achievment.ToString());
-    //     }
-    // }
 }

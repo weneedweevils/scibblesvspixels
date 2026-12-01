@@ -26,6 +26,7 @@ public class EndCutscene : MonoBehaviour
     public float playerRotationSpeed;
     public float playerScaleSpeed;
     public float playerfadeSpeed;
+    public GameObject thanks;
 
     [Space(20)]
     public GameObject oodler;
@@ -73,6 +74,8 @@ public class EndCutscene : MonoBehaviour
     {
         creditsTransform.anchoredPosition= new Vector2(creditsTransform.anchoredPosition.x,creditsTransform.rect.height + Screen.height);
         skipCredits.gameObject.SetActive(false);
+        thanks.SetActive(true);
+        credits.SetActive(false);
 
     }
 
@@ -148,7 +151,7 @@ public class EndCutscene : MonoBehaviour
                 {
                     Debug.Log("Credits are scrolling");
                     // Scroll credits
-                    credits.transform.position += scrollSpeed * Vector3.up * Time.deltaTime;
+                    credits.transform.position += scrollSpeed * Vector3.up * Time.deltaTime * Screen.height;
                 }
                 else
                 {

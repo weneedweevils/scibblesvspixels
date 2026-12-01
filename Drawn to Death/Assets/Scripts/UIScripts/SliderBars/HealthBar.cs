@@ -17,7 +17,7 @@ public abstract class HealthBar : MonoBehaviour
     }
     public void Disable()
     {
-        if(healthBar.gameObject!=null){ // got a weird error so added null wrapper
+        if(healthBar!=null){ // got a weird error so added null wrapper
             healthBar.gameObject.SetActive(false);
         }
     }
