@@ -21,7 +21,7 @@ public class DoodleBars2 : EnemyAI
 
     override protected void FixedUpdate()
     {
-        if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying && state != State.dead)
+        if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive() && state != State.dead)
         {
             //Continue with the base class implementation of FixedUpdate
             base.FixedUpdate();
@@ -32,7 +32,7 @@ public class DoodleBars2 : EnemyAI
         }
     }
 
-    override protected void BlockerActivation()
+    override public void BlockerActivation()
     {
         base.BlockerActivation();
         selfImage.color = Color.white;

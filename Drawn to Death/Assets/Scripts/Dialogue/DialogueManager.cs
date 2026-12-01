@@ -34,6 +34,7 @@ public class DialogueManager : Singleton<DialogueManager>
 
     [HideInInspector]
     public PlayerInput playerInput;
+    private bool dialogueOrCutscenePlaying = false;
 
     private Dictionary<DialogueSFX, string> sfx = new Dictionary<DialogueSFX, string>()
     {
@@ -71,8 +72,14 @@ public class DialogueManager : Singleton<DialogueManager>
     {
         dialogue = dialogueSequence;
         dialogueActive = true;
+        Paused();
         dialogueID = 0;
+        if (PlayerMovement.instance != null)
+        {
+            PlayerMovement.instance.UnFreezeRB();
+        }
         NextDialogue();
+         
     }
 
     public void PrevDialogue()
@@ -99,6 +106,7 @@ public class DialogueManager : Singleton<DialogueManager>
         if (currentDialogue != null)
         {
             Destroy(currentDialogue.gameObject);
+           
         }
 
         //Instanciate the next Dialogue Box if it exists
@@ -124,6 +132,15 @@ public class DialogueManager : Singleton<DialogueManager>
             //Clear Variables
             currentDialogue = null;
             dialogueActive = false;
+            if (!PlayerMovement.instance.IsTimelineActive())
+            {
+                Unpaused();
+            }
+            
+            if (PlayerMovement.instance != null)
+            {
+                PlayerMovement.instance.UnFreezeRB();
+            }
         }
     }
 
@@ -140,5 +157,17 @@ public class DialogueManager : Singleton<DialogueManager>
     public void SetCurrentDialogueNull()
     {
         currentDialogue = null;
+    }
+
+    public void Paused()
+    {
+        dialogueOrCutscenePlaying = true;
+        //AchievementManager.instance.runTimer.PauseRun();
+    }
+
+    public void Unpaused()
+    {
+        dialogueOrCutscenePlaying = false;
+        //AchievementManager.instance.runTimer.UnPauseRun();
     }
 }

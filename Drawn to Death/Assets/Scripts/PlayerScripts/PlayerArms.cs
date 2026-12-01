@@ -34,7 +34,7 @@ public class PlayerArms
     public void FrameUpdate(Vector2 aimDirection)
     {
        
-        if (sprite != null && !player.GetComponent<PlayerMovement>().inFreezeDialogue() && !player.GetComponent<PlayerMovement>().timelinePlaying && Time.timeScale != 0f)
+        if (sprite != null && !player.GetComponent<PlayerMovement>().inFreezeDialogue() && !player.GetComponent<PlayerMovement>().IsTimelineActive() && Time.timeScale != 0f)
         {
             //Get mouse position
 

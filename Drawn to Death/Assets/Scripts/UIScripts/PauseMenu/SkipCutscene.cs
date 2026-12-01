@@ -95,12 +95,13 @@ public class SkipCutscene : MonoBehaviour
 
     public void HandleSkipCutscene()
     {
-        GameObject dialogueBox = dialogueManager.GetCurrentDialogue().gameObject;
+        GameObject dialogueBox = dialogueManager.GetCurrentDialogue().gameObject; // may be probelm withg this
         if (dialogueBox != null)
             Destroy(dialogueManager.GetCurrentDialogue().gameObject);
         dialogueManager.SetCurrentDialogueNull();
         dialogueManager.dialogueActive = false;
         player.SetTimelineActive(false);
+        dialogueManager.Unpaused();
         cutsceneObjects.SetActive(false);
         hud.SetActive(true);
         player.GetPencil().enabled = true;

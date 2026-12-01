@@ -26,7 +26,7 @@ public class MiniBoss : OodleKnight
     {
         base.FixedUpdate();
 
-        if (!playerMovement.inFreezeDialogue() && !playerMovement.timelinePlaying)
+        if (!playerMovement.inFreezeDialogue() && !playerMovement.IsTimelineActive())
         {
             //Enable/Disable bossHPBar
             if (bossHPBar != null)
@@ -96,6 +96,10 @@ public class MiniBoss : OodleKnight
     public override void Kill()
     {
         base.Kill();
+        if (AchievementManager.instance != null)
+        {
+            AchievementManager.instance.stats.KnightBeat();
+        }
         if (bossHPBar != null) Destroy(bossHPBar);
     }
 

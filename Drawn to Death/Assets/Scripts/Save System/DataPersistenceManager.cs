@@ -4,6 +4,7 @@ using UnityEngine;
 using System.Linq;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using UnityEngine.Analytics;
 
 public class DataPersistenceManager : MonoBehaviour
 {
@@ -18,14 +19,13 @@ public class DataPersistenceManager : MonoBehaviour
     [SerializeField] private GameObject hud;
     [SerializeField] private GameObject tutorialObject;
     [SerializeField] private GameObject tutorialObjectOnEnemy;
-    [SerializeField] private GameObject tutorialToggle;
 
     [Header("On Start Options")]
     [SerializeField] private bool newGame;
     [SerializeField] private bool loadGame;
     [SerializeField] private bool saveGame;
-    public bool skipCutsceneOnLoad = true;
-    public bool skipTutorialOnLoad = true;
+    public bool skipCutsceneOnLoad = false;
+    public bool skipTutorialOnLoad = false;
 
     private GameData gameData;
     private List<IDataPersistence> dataPersistenceObjects;
@@ -49,6 +49,7 @@ public class DataPersistenceManager : MonoBehaviour
         {
             SkipCutscene.AddListener(skipCutsceneObject.GetComponent<SkipCutscene>().OnDisable);
         }
+       
     }
 
     private void Start()
@@ -65,17 +66,20 @@ public class DataPersistenceManager : MonoBehaviour
         */
         this.dataHandler = new FileDataHandler(Application.persistentDataPath, fileName);
         this.dataPersistenceObjects = FindAllDataPersistenceObjects();
+        gameData = dataHandler.Load();
+      
         if (newGame) { NewGame(); }
         if (loadGame) { LoadGame(); }
         if (saveGame) { SaveGame(); }
-
-       
     }
 
     [ContextMenu("New Game")]
     public void NewGame()
-    {
-        this.gameData = new GameData(tutorialToggle.GetComponent<Toggle>().isOn);
+    {   
+        
+        AchievementManager.instance.StartNewRun();
+        Debug.Log("New game getting called");
+        this.gameData = new GameData(PlayerPrefs.GetInt("SkipTutorial", 0) == 1);
         dataHandler.Save(gameData);
     }
 
@@ -91,6 +95,7 @@ public class DataPersistenceManager : MonoBehaviour
             Debug.Log("No data was found. Initializing data to defaults.");
             NewGame();
         } 
+     
         else
         {
             //Disable opening cutscene
@@ -114,6 +119,7 @@ public class DataPersistenceManager : MonoBehaviour
             {
                 obj.LoadData(gameData);
             }
+           
         }
     }
 
@@ -123,21 +129,23 @@ public class DataPersistenceManager : MonoBehaviour
         //pass data to other scripts so they can update it
         gameData.skipCutscene = true;
         gameData.scene = scene;
-
-        Debug.Log("----- Collecting Data -----");
         
         foreach (IDataPersistence obj in dataPersistenceObjects)
         {
             obj.SaveData(ref gameData);
         }
-
-        Debug.Log("----- Saving Data -----");
-
+        string dataToStore = JsonUtility.ToJson(gameData, true);
+        Debug.Log(dataToStore);
         //save the data to a file using the data handler
         dataHandler.Save(gameData);
+    }
 
-        Debug.Log("----- Data Saved -----");
 
+    public void SaveSpecialStats()
+    {
+       
+        AchievementManager.instance.SaveSpecialStats(ref gameData);
+        dataHandler.Save(gameData);
     }
 
     public GameData GetGameData()
@@ -156,5 +164,10 @@ public class DataPersistenceManager : MonoBehaviour
         return new List<IDataPersistence>(dataPerObjects);
     }
 
-  
+    public void SetSkipTutorial(bool value)
+    {
+        PlayerPrefs.SetInt("SkipTutorial", value ? 1 : 0);
+    }
+
+   
 }

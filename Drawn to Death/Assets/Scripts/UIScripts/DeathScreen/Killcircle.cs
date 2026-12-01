@@ -108,10 +108,11 @@ public class Killcircle : MonoBehaviour
             EnemyAI enemy = collision.gameObject.GetComponent<EnemyAI>();
             if (enemy.GetComponent<DoodleBars>() == null)
             {
-                Vector2 hitLocation = collision.ClosestPoint(transform.position);
-                Vector2 direction = (hitLocation - (Vector2)transform.position).normalized * enemy.knockbackRatio;
-                float damage = 1f;
-                collision.GetComponent<Rigidbody2D>().AddForce(direction*1000f);
+                enemy.Destroy();
+                //Vector2 hitLocation = collision.ClosestPoint(transform.position);
+                //Vector2 direction = (hitLocation - (Vector2)transform.position).normalized * enemy.knockbackRatio;
+                //float damage = 1f;
+                //collision.GetComponent<Rigidbody2D>().AddForce(direction*1000f);
                 //enemy.Damage(damage, true, true, direction, knockback, fromPlayer: true);
                 //enemy.Destroy();
             }
@@ -124,7 +125,6 @@ public class Killcircle : MonoBehaviour
         {
             
             radius = Mathf.Clamp(radius + Time.deltaTime * step,1f,maxRadius);
-            Debug.Log("drawing kill circle, current radius is "+radius);
             collider.radius = radius;
             float angleStep = 2f * Mathf.PI / segments;
             var list = new List<Vector2>();
@@ -190,7 +190,6 @@ public class Killcircle : MonoBehaviour
     // This is called during a animation event that is triggered when the hand goes up in the self revive animation
     private void ChangeHand()
     {
-        Debug.Log("ChangeHand called, handUp is: " + handUp);
         //if (handUp) return;
         StartCoroutine(StartKillCircle());
         collider.enabled = true;
